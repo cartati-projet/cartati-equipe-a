@@ -1,0 +1,63 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: acquirer-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/acquirer_db}
+    username: ${DB_USERNAME:cardflow}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: none   # le schéma est géré par Flyway
+    open-in-view: false
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: simple
+  task:
+    scheduling:
+      pool:
+        size: 3
+  jackson:
+    deserialization:
+      accept-float-as-int: false   # un montant décimal (10.5) est refusé
+      fail-on-unknown-properties: false
+    serialization:
+      write-dates-as-timestamps: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+bankati:
+  jwt:
+    secret: ${JWT_SECRET}   # même clé que user-service et gateway-service, aucune valeur par défaut
+
+acquirer:
+  internal-token: ${INTERNAL_API_TOKEN}
+  switch-service-url: ${SWITCH_SERVICE_URL:http://switch-service}
+  merchant-country: ${MERCHANT_COUNTRY:MA}
+  hmac-key: ${ACQUIRER_HMAC_KEY}   # empreinte des demandes ; openssl rand -base64 48
+  sw:
+    connect-timeout: PT2S
+    read-timeout: PT8S   # contrat : acquéreur -> switch 8 s (le switch attend l'émetteur 3 s)
+  jobs:
+    enabled: true
+    interval-ms: 30000
+    pending-after: PT15S   # plus long que le délai du switch : on ne rattrape pas un appel encore en cours
+    max-attempts: 20
+  publisher:
+    enabled: true
+    interval-ms: 2000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
