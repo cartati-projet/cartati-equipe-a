@@ -1,0 +1,11 @@
+# À ajouter sous spring.cloud.gateway.routes dans la passerelle commune (référents DevOps).
+        # Équipe A : acquéreur (paiements, depuis la boutique et le terminal). /internal n'est jamais routé.
+        - id: acquirer-service
+          uri: lb://acquirer-service
+          predicates:
+            - Path=/api/acquirer/**
+        # Équipe A : espace commerçant (liste, annulation, remboursement, relevé). /internal n'est jamais routé.
+        - id: merchant-service
+          uri: lb://merchant-service
+          predicates:
+            - Path=/api/merchant/**

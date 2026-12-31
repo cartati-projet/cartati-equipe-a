@@ -1,0 +1,52 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: merchant-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/merchant_db}
+    username: ${DB_USERNAME:cardflow}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: none   # le schéma est géré par Flyway
+    open-in-view: false
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        # Un message illisible ne doit pas être rejoué à l'infini.
+        default-requeue-rejected: false
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+      fail-on-unknown-properties: false
+    serialization:
+      write-dates-as-timestamps: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+bankati:
+  jwt:
+    secret: ${JWT_SECRET}
+
+merchant:
+  internal-token: ${INTERNAL_API_TOKEN}
+  acquirer-service-url: ${ACQUIRER_SERVICE_URL:http://acquirer-service}
+  acquirer:
+    connect-timeout: PT2S
+    read-timeout: PT15S   # plus long que acquéreur -> switch (8 s) : on laisse l'acquéreur répondre en premier
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
